@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Tanusree Mistry | Neon Flux Portfolio</title>
+  <!-- Font Awesome 6 + Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 20% 30%, #030712, #000000);
+      color: #f0f9ff;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* animated gradient mesh background */
+    .mesh-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: 
+        radial-gradient(circle at 20% 40%, rgba(20, 80, 100, 0.25) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(100, 70, 160, 0.2) 0%, transparent 50%),
+        repeating-linear-gradient(45deg, rgba(50, 180, 200, 0.02) 0px, rgba(50, 180, 200, 0.02) 2px, transparent 2px, transparent 8px);
+      animation: bgPulse 12s infinite alternate;
+    }
+    @keyframes bgPulse {
+      0% { opacity: 0.6; filter: hue-rotate(0deg); }
+      100% { opacity: 1; filter: hue-rotate(8deg); }
+    }
+
+    /* floating orbs with neon trail */
+    .floating-orb {
+      position: fixed;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,255,255,0.2), rgba(0,150,200,0.05));
+      filter: blur(55px);
+      z-index: 0;
+      pointer-events: none;
+      animation: floatOrb 22s infinite alternate ease-in-out;
+    }
+    .orb-a { width: 45vw; height: 45vw; top: -15vh; left: -10vw; background: radial-gradient(circle, #1e88a5, #0a4b5e); opacity: 0.4; }
+    .orb-b { width: 60vw; height: 60vw; bottom: -30vh; right: -20vw; background: radial-gradient(circle, #5f7fbf, #2c3e66); opacity: 0.3; animation-duration: 28s; }
+    .orb-c { width: 30vw; height: 30vw; top: 50%; left: 40%; background: radial-gradient(circle, #3cb0c0, #106070); opacity: 0.25; animation-duration: 18s; filter: blur(70px); }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(6%, 8%) scale(1.2); }
+    }
+
+    /* particle canvas */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 28px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* GLASS STICKY HEADER with animated border */
+    header {
+      position: sticky;
+      top: 20px;
+      z-index: 200;
+      margin-top: 20px;
+      border-radius: 80px;
+      background: rgba(5, 15, 25, 0.6);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      transition: all 0.3s;
+      animation: borderPulse 3s infinite alternate;
+    }
+    @keyframes borderPulse {
+      0% { border-color: rgba(0, 230, 250, 0.2); box-shadow: 0 0 5px rgba(0,230,250,0.1);}
+      100% { border-color: rgba(0, 255, 255, 0.7); box-shadow: 0 0 18px rgba(0,230,250,0.2);}
+    }
+    .navbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.7rem 2rem;
+      gap: 1rem;
+    }
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(125deg, #FFFFFF, #6ee7ff, #2bb3c9);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 4s linear infinite;
+    }
+    @keyframes shine {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 600;
+      color: #d9f2f7;
+      transition: 0.25s;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      position: relative;
+    }
+    .nav-links a:after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, #0ff, #2bcbd9);
+      transition: 0.3s;
+      border-radius: 2px;
+    }
+    .nav-links a:hover:after, .nav-links a.active:after {
+      width: 100%;
+      box-shadow: 0 0 6px cyan;
+    }
+
+    /* section titles with animated glow */
+    .section-title {
+      font-size: 2.6rem;
+      font-weight: 800;
+      margin-bottom: 2rem;
+      display: inline-block;
+      background: linear-gradient(135deg, #fff, #8ed6e3);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      position: relative;
+      animation: textGlow 2s infinite alternate;
+    }
+    @keyframes textGlow {
+      0% { text-shadow: 0 0 0px rgba(0,255,255,0); }
+      100% { text-shadow: 0 0 8px rgba(0,255,255,0.5); }
+    }
+
+    /* reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(60px);
+      transition: all 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D card style + animated borders */
+    .card-3d {
+      background: rgba(12, 25, 40, 0.55);
+      backdrop-filter: blur(12px);
+      border-radius: 32px;
+      border: 1px solid rgba(0, 210, 230, 0.4);
+      transition: all 0.4s ease;
+      transform-style: preserve-3d;
+      transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+      will-change: transform;
+    }
+    .card-3d:hover {
+      transform: perspective(1000px) rotateX(2deg) rotateY(4deg) translateY(-8px);
+      border-color: #0ff;
+      box-shadow: 0 20px 35px -12px rgba(0,255,255,0.2), 0 0 0 1px rgba(0,255,255,0.3);
+      background: rgba(15, 35, 52, 0.7);
+    }
+
+    .exp-card, .edu-card, .project-card, .profile-card {
+      padding: 1.8rem;
+      transition: all 0.3s;
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+    }
+
+    /* skill badges animated */
+    .badge, .lang-item {
+      display: inline-block;
+      background: rgba(20, 120, 130, 0.3);
+      backdrop-filter: blur(4px);
+      padding: 0.5rem 1.3rem;
+      border-radius: 40px;
+      font-weight: 500;
+      margin: 0.3rem 0.5rem 0.3rem 0;
+      border: 1px solid rgba(0,230,240,0.5);
+      transition: all 0.2s;
+      animation: badgePulse 2s infinite alternate;
+    }
+    .badge:hover, .lang-item:hover {
+      transform: scale(1.07);
+      background: rgba(0, 200, 210, 0.3);
+      border-color: cyan;
+      box-shadow: 0 0 12px rgba(0,255,255,0.4);
+    }
+    @keyframes badgePulse {
+      0% { box-shadow: 0 0 0px cyan; }
+      100% { box-shadow: 0 0 4px rgba(0,255,255,0.6); }
+    }
+
+    /* contact icons bounce */
+    .contact-info p i {
+      transition: transform 0.2s, text-shadow 0.2s;
+    }
+    .contact-info p:hover i {
+      transform: translateX(5px) scale(1.1);
+      text-shadow: 0 0 6px cyan;
+    }
+
+    /* button ripple effect */
+    .btn-glow {
+      position: relative;
+      display: inline-block;
+      margin-top: 1.8rem;
+      padding: 0.9rem 2.2rem;
+      background: linear-gradient(95deg, #1f7f8c, #0f6b78);
+      border-radius: 50px;
+      font-weight: 700;
+      color: white;
+      text-decoration: none;
+      overflow: hidden;
+      transition: 0.3s;
+      z-index: 1;
+    }
+    .btn-glow:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.6s;
+      z-index: 0;
+    }
+    .btn-glow:hover:before {
+      left: 100%;
+    }
+    .btn-glow:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4), 0 0 12px cyan;
+    }
+
+    /* form inputs */
+    input, textarea {
+      background: rgba(15, 30, 45, 0.7);
+      border: 1px solid #2c9aaa;
+      border-radius: 28px;
+      padding: 0.9rem 1.2rem;
+      color: white;
+      transition: 0.2s;
+    }
+    input:focus, textarea:focus {
+      border-color: #0ff;
+      box-shadow: 0 0 10px rgba(0,255,255,0.4);
+      outline: none;
+    }
+
+    button {
+      background: linear-gradient(135deg, #2a8e9e, #166c7a);
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 40px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 15px cyan;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      border-top: 1px solid rgba(0,255,255,0.2);
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 780px) {
+      .navbar { flex-direction: column; align-items: stretch; text-align: center; }
+      .nav-links { justify-content: center; gap: 1rem; flex-wrap: wrap; }
+      .hero h2 { font-size: 2.5rem; }
+      .grid-2col { grid-template-columns: 1fr; }
+      .section-title { font-size: 2rem; }
+    }
+
+    /* hero */
+    .hero h2 {
+      font-size: 4rem;
+      font-weight: 800;
+      background: linear-gradient(125deg, #FFF, #a1e4f0, #6fcbd9);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: fadeSlideUp 0.8s;
+    }
+    .typed-cursor {
+      font-weight: 300;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .hero-desc {
+      font-size: 1.1rem;
+      color: #c7e9f0;
+    }
+  </style>
+</head>
+<body>
+<div class="mesh-bg"></div>
+<div class="floating-orb orb-a"></div>
+<div class="floating-orb orb-b"></div>
+<div class="floating-orb orb-c"></div>
+<canvas id="particle-canvas"></canvas>
+
+<header>
+  <div class="container" style="padding:0;">
+    <div class="navbar">
+      <div class="logo">
+        <h1>TANUSREE MISTRY</h1>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#home" class="nav-link">Home</a></li>
+        <li><a href="#about" class="nav-link">Profile</a></li>
+        <li><a href="#experience" class="nav-link">Experience</a></li>
+        <li><a href="#education" class="nav-link">Education</a></li>
+        <li><a href="#projects" class="nav-link">Projects</a></li>
+        <li><a href="#skills" class="nav-link">Skills</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Home section -->
+  <section id="home" class="reveal" style="min-height: 85vh; display: flex; align-items: center;">
+    <div class="hero">
+      <h2>Tanusree Mistry<br><span style="font-size: 2.2rem; font-weight: 500;">Computer Engineer</span></h2>
+      <div class="hero-tag" style="font-size: 1.6rem; font-weight: 500; color: #b5edf5;">
+        <span id="typed-text"></span><span class="typed-cursor">|</span>
+      </div>
+      <p class="hero-desc">Passionate problem solver with expertise in AI scripting, web development, and software debugging. Eager to build innovative tech solutions that merge creativity and functionality.</p>
+      <a href="#contact" class="btn-glow">Connect with me <i class="fas fa-arrow-right" style="margin-left: 8px;"></i></a>
+    </div>
+  </section>
+
+  <!-- Profile -->
+  <section id="about" class="reveal">
+    <h2 class="section-title">Academic Profile</h2>
+    <div class="card-3d profile-card">
+      <p style="font-size: 1.1rem; line-height: 1.65;">A passionate and committed Computer Science and Engineering student with hands-on experience in programming, AI scripting, and web development. Strong in problem-solving and debugging, with the ability to leverage AI to enhance software solutions. Keen to explore emerging technologies and contribute to innovative and creative projects.</p>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section id="experience" class="reveal">
+    <h2 class="section-title">Experience</h2>
+    <div class="card-3d exp-card">
+      <h3 style="font-size: 1.7rem; color: #bdf2fc;">Private Tutor</h3>
+      <div class="exp-meta" style="color: #9edce8; margin: 0.5rem 0 1rem;"><i class="far fa-calendar-alt"></i> 2023 – Present</div>
+      <p>Provided academic tutoring in Mathematics and Science, helping students strengthen conceptual understanding and boost academic performance. Developed personalized lesson plans, guided homework strategies, and enhanced problem-solving skills through structured teaching methods. Built strong communication and mentorship capabilities.</p>
+    </div>
+  </section>
+
+  <!-- Education -->
+  <section id="education" class="reveal">
+    <h2 class="section-title">Education</h2>
+    <div class="card-3d edu-card">
+      <h3 style="font-size: 1.7rem; color: #bdf2fc;">Bachelor of Science in Computer Science and Engineering</h3>
+      <div class="edu-meta" style="color:#9edce8;"><i class="fas fa-university"></i> Northern University of Business and Technology  |  2023 – Present</div>
+      <p>Pursuing comprehensive studies in software engineering, database systems, algorithms, and modern computing paradigms. Active in academic projects and research-oriented tasks.</p>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects" class="reveal">
+    <h2 class="section-title">Academic Projects</h2>
+    <div class="grid-2col">
+      <div class="card-3d project-card">
+        <h3 style="color: #caf0f7;">Restaurant Management System</h3>
+        <p>Developed a system that manages restaurant operations including order processing, billing, and inventory, improving overall service efficiency. Integrated structured data handling and user-friendly interface logic to streamline daily workflows.</p>
+      </div>
+      <div class="card-3d project-card">
+        <h3 style="color: #caf0f7;">Library Management System</h3>
+        <p>Developed a system that organizes book records, manages user registrations, and streamlines borrowing and return processes. Focused on database integrity and efficient transaction tracking to ensure smooth library operations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills & Languages -->
+  <section id="skills" class="reveal">
+    <h2 class="section-title">Core Competencies</h2>
+    <div class="skills-wrapper" style="display: flex; flex-wrap: wrap; gap: 2rem;">
+      <div style="flex:1;">
+        <h3 style="font-size: 1.5rem; margin-bottom: 1rem;"><i class="fas fa-code"></i> Technical Expertise</h3>
+        <div>
+          <span class="badge">Database Management</span>
+          <span class="badge">Programming (Python, Java, C)</span>
+          <span class="badge">Web Development</span>
+          <span class="badge">AI Scripting</span>
+          <span class="badge">Marketing Analytics</span>
+        </div>
+      </div>
+      <div style="flex:1;">
+        <h3 style="font-size: 1.5rem; margin-bottom: 1rem;"><i class="fas fa-language"></i> Languages</h3>
+        <div>
+          <span class="lang-item">English (Fluent)</span>
+          <span class="lang-item">Bangla (Native)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="reveal">
+    <h2 class="section-title">Connect</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 2rem;">
+      <div class="card-3d" style="flex:1; padding: 1.8rem;">
+        <p><i class="fas fa-phone-alt"></i> +8801804508604</p>
+        <p><i class="fas fa-envelope"></i> tanusreemistry28@gmail.com</p>
+        <p><i class="fas fa-map-marker-alt"></i> Kaminibasia, Dacope, Khulna - 9100, Bangladesh</p>
+        <hr style="background:#2f8b9e; margin: 1rem 0;">
+        <p><i class="fas fa-graduation-cap"></i> Open for research collaboration, internships, and innovative tech projects.</p>
+      </div>
+      <div class="card-3d" style="flex:1.5; padding: 1.8rem;">
+        <form id="contactForm">
+          <input type="text" id="name" placeholder="Full name" required style="width:100%; margin-bottom:1rem;">
+          <input type="email" id="email" placeholder="Email address" required style="width:100%; margin-bottom:1rem;">
+          <textarea rows="3" id="message" placeholder="Your message here..." required style="width:100%; margin-bottom:1rem;"></textarea>
+          <button type="submit">Send Message <i class="fas fa-paper-plane"></i></button>
+        </form>
+        <p style="font-size:0.75rem; margin-top:1rem; opacity:0.7;">* Demo contact — your message will be previewed.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="container">
+    <p>© 2025 Tanusree Mistry — Academic Portfolio. Immersive animated experience.</p>
+  </div>
+</footer>
+
+<script>
+  // typing animation
+  const phrases = ["Computer Science Engineer", "AI & Web Innovator", "Problem Solver", "Creative Technologist"];
+  let i = 0, j = 0, currentPhrase = [], isDeleting = false;
+  const typedSpan = document.getElementById("typed-text");
+  function typeEffect() {
+    const fullText = phrases[i];
+    if (isDeleting) {
+      currentPhrase = fullText.substring(0, currentPhrase.length - 1);
+    } else {
+      currentPhrase = fullText.substring(0, currentPhrase.length + 1);
+    }
+    typedSpan.innerText = currentPhrase;
+    if (!isDeleting && currentPhrase.length === fullText.length) {
+      isDeleting = true;
+      setTimeout(typeEffect, 2000);
+    } else if (isDeleting && currentPhrase.length === 0) {
+      isDeleting = false;
+      i = (i + 1) % phrases.length;
+      setTimeout(typeEffect, 300);
+    } else {
+      let speed = isDeleting ? 40 : 100;
+      setTimeout(typeEffect, speed);
+    }
+  }
+  typeEffect();
+
+  // particle system (canvas)
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let width = window.innerWidth, height = window.innerHeight;
+  let particles = [];
+  function resizeCanvas() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+    initParticles(150);
+  }
+  function initParticles(count) {
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 3 + 1,
+        alpha: Math.random() * 0.5 + 0.2,
+        speedX: (Math.random() - 0.5) * 0.6,
+        speedY: (Math.random() - 0.5) * 0.4,
+        color: `hsl(${170 + Math.random() * 40}, 80%, 60%)`
+      });
+    }
+  }
+  function animateParticles() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, width, height);
+    for (let p of particles) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = "#0ff";
+      ctx.fill();
+      p.x += p.speedX;
+      p.y += p.speedY;
+      if (p.x < -10) p.x = width + 10;
+      if (p.x > width + 10) p.x = -10;
+      if (p.y < -10) p.y = height + 10;
+      if (p.y > height + 10) p.y = -10;
+    }
+    requestAnimationFrame(animateParticles);
+  }
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+  });
+  resizeCanvas();
+  animateParticles();
+
+  // scroll reveal + active nav highlight
+  const revealElements = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+      }
+    });
+  }, { threshold: 0.15 });
+  revealElements.forEach(el => observer.observe(el));
+  document.querySelector('#home').classList.add('active');
+
+  const sections = document.querySelectorAll('section');
+  const navLinks = document.querySelectorAll('.nav-link');
+  function updateActiveNav() {
+    let current = "";
+    sections.forEach(section => {
+      const top = section.offsetTop - 150;
+      const bottom = top + section.offsetHeight;
+      if (window.scrollY >= top && window.scrollY < bottom) {
+        current = section.getAttribute('id');
+      }
+    });
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === `#${current}`) {
+        link.classList.add('active');
+      }
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav);
+  window.addEventListener('load', updateActiveNav);
+  navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  const contactForm = document.getElementById('contactForm');
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const msg = document.getElementById('message').value.trim();
+    if (!name || !email || !msg) {
+      alert("Please fill all fields.");
+      return;
+    }
+    alert(`Thank you, ${name}! Your message has been received. I'll connect soon.`);
+    contactForm.reset();
+  });
+
+  // 3D tilt effect on cards (optional subtle)
+  const cards = document.querySelectorAll('.card-3d');
+  cards.forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * 4;
+      const rotateY = ((x - centerX) / centerX) * 4;
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+    });
+  });
+</script>
+</body>
+</html>
